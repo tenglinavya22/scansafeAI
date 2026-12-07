@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeScan AI</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2 class="logo">SafeScan <span>AI</span></h2>
+
+        <p class="nav-title">WORKSPACE</p>
+
+        <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">
+            ◈ Dashboard
+        </a>
+
+        <p class="nav-title">SECURITY TOOLS</p>
+
+        <a href="/messages" class="{% if page == 'messages' %}active{% endif %}">
+            ▤ Message Scanner
+        </a>
+
+        <a href="/websites" class="{% if page == 'websites' %}active{% endif %}">
+            ◎ Website Checker
+        </a>
+
+        <a href="/audio" class="{% if page == 'audio' %}active{% endif %}">
+            ♫ Audio Scanner
+        </a>
+
+        <div class="sidebar-bottom">
+            <h3>Stay protected!</h3>
+            <p>Think before you click, share or trust.</p>
+        </div>
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <p class="small-heading">CYBERSECURITY AWARENESS</p>
+
+                {% if page == "dashboard" %}
+                    <h1>Security Dashboard</h1>
+                {% elif page == "messages" %}
+                    <h1>Message Scanner</h1>
+                {% elif page == "websites" %}
+                    <h1>Website Checker</h1>
+                {% else %}
+                    <h1>Audio Scanner</h1>
+                {% endif %}
+            </div>
+
+            <div class="profile">● Local Security Workspace</div>
+        </header>
+
+
+        {% with notices = get_flashed_messages() %}
+            {% for notice in notices %}
+                <div class="notice">{{ notice }}</div>
+            {% endfor %}
+        {% endwith %}
+
+
+        {% if page == "dashboard" %}
+
+        <section class="hero">
+            <div>
+                <p class="hero-label">YOUR DIGITAL SAFETY COMPANION</p>
+
+                <h2>Stay Safe in the<br>Digital World.</h2>
+
+                <p>
+                    Examine suspicious messages, verify website
+                    warning signs and screen audio recordings
+                    using SafeScan AI.
+                </p>
+
+                <a href="/messages" class="hero-button">
+                    Start Scanning →
+                </a>
+            </div>
+
+            <div class="hero-shield">✓</div>
+        </section>
+
+
+        <section class="section-heading">
+            <p>YOUR SECURITY TOOLS</p>
+            <h2>Choose a scanning tool</h2>
+        </section>
+
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="card-icon green">▤</div>
+                <h3>Message Scanner</h3>
+                <p>
+                    Upload chat screenshots from WhatsApp,
+                    Instagram and other platforms.
+                </p>
+                <a href="/messages">Examine Messages →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon purple">◎</div>
+                <h3>Website Checker</h3>
+                <p>
+                    Enter a website URL to check its
+                    structure and basic warning signs.
+                </p>
+                <a href="/websites">Examine Website →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon orange">♫</div>
+                <h3>Audio Scanner</h3>
+                <p>
+                    Upload audio recordings and inspect
+                    their signal characteristics.
+                </p>
+                <a href="/audio">Screen Audio →</a>
+            </div>
+
+        </section>
+
+
+        {% else %}
+
+        <section class="intro">
+            {% if page == "messages" %}
+                <h2>Examine a Message Screenshot</h2>
+                <p>Upload a screenshot of a conversation to extract and check its visible text.</p>
+
+            {% elif page == "websites" %}
+                <h2>Examine a Website URL</h2>
+                <p>Enter the website address you want to check.</p>
+
+            {% else %}
+                <h2>Examine an Audio Recording</h2>
+                <p>Upload a recording to inspect its audio characteristics.</p>
+            {% endif %}
+        </section>
+
+
+        <section class="scanner">
+
+            {% if page == "messages" %}
+
+           <form method="POST" enctype="multipart/form-data" id="messageForm">
+
+    <label>Select Message Screenshot</label>
+
+    <input type="file"
+           name="screenshot"
+           id="screenshot"
+           accept=".png,.jpg,.jpeg,.webp"
+           required>
+
+    <input type="hidden"
+           name="extracted_text"
+           id="extracted_text">
+
+    <p class="help">PNG, JPG, JPEG or WEBP · Maximum 15 MB</p>
+
+    <p id="ocrStatus"></p>
+
+    <button type="submit" id="scanButton">
+        Examine Screenshot →
+    </button>
+
+</form>
+
+
+            {% elif page == "websites" %}
+
+            <form method="POST">
+                <label>Enter Website URL</label>
+
+                <input type="text"
+                       name="url"
+                       placeholder="https://example.com"
+                       required>
+
+                <p class="help">Enter the complete website address.</p>
+
+                <button type="submit">Examine Website →</button>
+            </form>
+
+
+            {% else %}
+
+            <form method="POST" enctype="multipart/form-data">
+                <label>Select Audio Recording</label>
+
+                <input type="file"
+                       name="audio"
+                       accept=".mp3,.wav,.m4a,.ogg,.flac"
+                       required>
+
+                <p class="help">MP3, WAV, M4A, OGG or FLAC · Maximum 15 MB</p>
+
+                <button type="submit">Screen Audio →</button>
+            </form>
+
+            {% endif %}
+
+        </section>
+
+
+       {% if result %}
+
+<section class="result">
+
+    {% if page == "websites" %}
+
+        <div class="alert-box {{ result.risk_color }}">
+
+            <p class="small-heading">WEBSITE SAFETY REPORT</p>
+
+            <h2>{{ result.alert_title }}</h2>
+
+            <h3>{{ result.risk_level }}</h3>
+
+            <p class="alert-message">
+                {{ result.alert_message }}
+            </p>
+
+            <hr>
+
+            <h3>🚩 Warning Signs Found</h3>
+
+            {% if result.details %}
+                <ul>
+                {% for item in result.details %}
+                    <li class="alert-detail">❌ {{ item }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+
+            <hr>
+
+            <h3>🛡️ What Should You Do?</h3>
+
+            <ul>
+                <li>Do not share your OTP or PIN.</li>
+                <li>Do not enter your bank details on unverified websites.</li>
+                <li>Do not download unknown files.</li>
+                <li>Verify the website through its official source.</li>
+                <li>Close the website if you are unsure.</li>
+            </ul>
+
+        </div>
+
+        <div class="warning">
+            Remember: No warning signs does not guarantee
+            that a website is genuine or safe.
+        </div>
+
+    {% elif page == "messages" %}
+
+        <p class="small-heading">EXAMINATION RESULT</p>
+
+        <h2>{{ result.status }}</h2>
+
+        <h3>Extracted Message Text</h3>
+        <pre>{{ result.text }}</pre>
+
+        <h3>Suspicious Phrases Found</h3>
+
+        {% if result.matches %}
+            <ul>
+            {% for item in result.matches %}
+                <li>{{ item }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No phrases from the current warning list were found.</p>
+        {% endif %}
+
+        <h3>Links Found</h3>
+
+        {% if result.links %}
+            <ul>
+            {% for item in result.links %}
+                <li>{{ item }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No links detected.</p>
+        {% endif %}
+
+    {% elif page == "audio" %}
+
+        <p class="small-heading">AUDIO EXAMINATION RESULT</p>
+
+        <h2>{{ result.status }}</h2>
+
+        <ul>
+        {% for item in result.details %}
+            <li>{{ item }}</li>
+        {% endfor %}
+        </ul>
+
+        <div class="warning">
+            Audio measurements alone cannot prove
+            whether a recording is AI-generated or genuine.
+            A validated AI voice detection model is required.
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endif %}
+
+{% endif %}
+
+
+        <section class="history">
+            <h2>Recent Scan History</h2>
+
+            {% if history %}
+
+                {% for item in history %}
+                    <div class="history-item">
+                        <span>{{ item.category }}</span>
+                        <span>{{ item.result }}</span>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+
+                <p>No scans performed in this session yet.</p>
+
+            {% endif %}
+        </section>
+
+
+        <footer>
+            SafeScan AI | Digital Security Awareness
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script>
+const form = document.getElementById("messageForm");
+
+if (form) {
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const file = document.getElementById("screenshot").files[0];
+        const status = document.getElementById("ocrStatus");
+        const button = document.getElementById("scanButton");
+
+        if (!file) {
+            status.textContent = "Please select a screenshot.";
+            return;
+        }
+
+        try {
+            button.disabled = true;
+            status.textContent = "Reading screenshot...";
+
+            const result = await Tesseract.recognize(
+                file,
+                "eng",
+                {
+                    logger: function(info) {
+                        if (info.status === "recognizing text") {
+                            status.textContent =
+                                "Extracting text: " +
+                                Math.round(info.progress * 100) + "%";
+                        }
+                    }
+                }
+            );
+
+            document.getElementById("extracted_text").value =
+                result.data.text;
+
+            status.textContent = "Text extracted! Checking message...";
+
+            form.submit();
+
+        } catch (error) {
+            status.textContent =
+                "OCR failed. Check your internet connection.";
+
+            button.disabled = false;
+            console.error(error);
+        }
+    });
+}
+</script>
+</body>
+</html>
